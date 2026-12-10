@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----- Helpers -----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ===== students =====
+    // Lecture et écriture limitées au propriétaire.
+    // L'email doit correspondre au token Auth pour empêcher l'usurpation.
+    match /students/{studentId} {
+      allow read: if isOwner(studentId);
+      allow create: if isOwner(studentId)
+                    && request.resource.data.keys().hasOnly(['email','displayName','createdAt'])
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.email is string
+                    && request.resource.data.displayName is string
+                    && request.resource.data.createdAt is timestamp;
+      allow update: if isOwner(studentId)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName']);
+      allow delete: if false;
+    }
+
+    // ===== courses =====
+    // Lecture pour tout utilisateur authentifié ; écriture réservée au SDK Admin.
+    match /courses/{courseId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ===== enrollments =====
+    // Lecture filtrée sur studentId ; création uniquement pour soi-même en "pending".
+    // Mise à jour et suppression réservées au SDK Admin (la fonction).
+    match /enrollments/{enrollmentId} {
+      allow read: if isSignedIn() && resource.data.studentId == request.auth.uid;
+      allow create: if isSignedIn()
+                    && request.resource.data.studentId == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.keys().hasOnly(['studentId','courseId','status','createdAt'])
+                    && request.resource.data.courseId is string
+                    && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

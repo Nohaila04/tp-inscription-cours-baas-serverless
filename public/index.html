@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription aux cours</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- En-tête -->
+    <header>
+        <h1>Portail Étudiant</h1>
+        <div id="user-info" class="hidden">
+            <span id="user-email"></span>
+            <button id="btn-logout" class="btn-danger">Déconnexion</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Vue Connexion -->
+        <section id="view-login" class="card">
+            <h2>Connexion</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required placeholder="alice@test.local">
+                </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" required placeholder="Test1234!">
+                </div>
+                <button type="submit" class="btn-primary">Se connecter</button>
+            </form>
+            <div id="login-message" class="message hidden"></div>
+        </section>
+
+        <!-- Vue Tableau de bord -->
+        <section id="view-dashboard" class="hidden">
+            
+            <!-- Liste des cours -->
+            <div class="card">
+                <h2>Cours disponibles</h2>
+                <div id="courses-list" class="grid-list">
+                    <!-- Les cours seront injectés ici par JS -->
+                </div>
+            </div>
+
+            <!-- Mes inscriptions -->
+            <div class="card">
+                <h2>Mes inscriptions</h2>
+                <div id="enrollments-list">
+                    <!-- Les inscriptions seront injectées ici par JS -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- SDK Firebase v10+ (API modulaire via CDN) -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
